@@ -12,4 +12,3 @@ public interface ChangeEncounterStatusUseCase {
 
     EncounterResponseDto cancelEncounter(EncounterId id, String reason);
 }
-

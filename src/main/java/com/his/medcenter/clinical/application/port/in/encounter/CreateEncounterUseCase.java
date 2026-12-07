@@ -7,4 +7,3 @@ public interface CreateEncounterUseCase {
 
     EncounterResponseDto createEncounter(CreateEncounterCommand command);
 }
-
