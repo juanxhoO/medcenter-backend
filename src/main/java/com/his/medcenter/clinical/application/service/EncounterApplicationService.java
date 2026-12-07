@@ -4,10 +4,10 @@ import com.his.medcenter.clinical.application.dto.CompleteEncounterCommand;
 import com.his.medcenter.clinical.application.dto.CreateEncounterCommand;
 import com.his.medcenter.clinical.application.dto.EncounterResponseDto;
 import com.his.medcenter.clinical.application.dto.UpdateEncounterCommand;
-import com.his.medcenter.clinical.application.port.in.ChangeEncounterStatusUseCase;
-import com.his.medcenter.clinical.application.port.in.CreateEncounterUseCase;
-import com.his.medcenter.clinical.application.port.in.GetEncounterUseCase;
-import com.his.medcenter.clinical.application.port.in.UpdateEncounterUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.ChangeEncounterStatusUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.CreateEncounterUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.GetEncounterUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.UpdateEncounterUseCase;
 import com.his.medcenter.clinical.domain.exception.EncounterNotFoundException;
 import com.his.medcenter.clinical.domain.model.Encounter;
 import com.his.medcenter.clinical.domain.model.EncounterId;
@@ -21,7 +21,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Application service orchestrating encounter-related use cases and domain logic.
+ * Application service orchestrating encounter-related use cases and domain
+ * logic.
  */
 @Service
 @Transactional
@@ -49,8 +50,7 @@ public class EncounterApplicationService implements
                         command.type(),
                         command.priority(),
                         command.reason(),
-                        command.notes()
-                )
+                        command.notes())
                 : Encounter.plan(
                         newId,
                         command.patientId(),
@@ -58,8 +58,7 @@ public class EncounterApplicationService implements
                         command.type(),
                         command.priority(),
                         command.reason(),
-                        command.notes()
-                );
+                        command.notes());
 
         Encounter saved = encounterRepository.save(encounter);
         return EncounterResponseDto.fromDomain(saved);
@@ -113,8 +112,7 @@ public class EncounterApplicationService implements
         encounter.updateClinicalDetails(
                 command.reason(),
                 command.notes(),
-                command.priority()
-        );
+                command.priority());
 
         Encounter updated = encounterRepository.save(encounter);
         return EncounterResponseDto.fromDomain(updated);

@@ -2,10 +2,10 @@ package com.his.medcenter.clinical.infrastructure.rest;
 
 import com.his.medcenter.clinical.application.dto.CompleteEncounterCommand;
 import com.his.medcenter.clinical.application.dto.EncounterResponseDto;
-import com.his.medcenter.clinical.application.port.in.ChangeEncounterStatusUseCase;
-import com.his.medcenter.clinical.application.port.in.CreateEncounterUseCase;
-import com.his.medcenter.clinical.application.port.in.GetEncounterUseCase;
-import com.his.medcenter.clinical.application.port.in.UpdateEncounterUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.ChangeEncounterStatusUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.CreateEncounterUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.GetEncounterUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.UpdateEncounterUseCase;
 import com.his.medcenter.clinical.application.service.EncounterApplicationService;
 import com.his.medcenter.clinical.domain.model.EncounterId;
 import com.his.medcenter.clinical.domain.model.EncounterStatus;
@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping({"/api/v1/encounters"})
+@RequestMapping({ "/api/v1/encounters" })
 public class EncounterController {
 
     private final CreateEncounterUseCase createEncounterUseCase;
@@ -45,8 +45,7 @@ public class EncounterController {
             GetEncounterUseCase getEncounterUseCase,
             UpdateEncounterUseCase updateEncounterUseCase,
             ChangeEncounterStatusUseCase changeEncounterStatusUseCase,
-            EncounterApplicationService encounterApplicationService
-    ) {
+            EncounterApplicationService encounterApplicationService) {
         this.createEncounterUseCase = createEncounterUseCase;
         this.getEncounterUseCase = getEncounterUseCase;
         this.updateEncounterUseCase = updateEncounterUseCase;
@@ -71,8 +70,7 @@ public class EncounterController {
     public ResponseEntity<List<EncounterResponseDto>> getEncounters(
             @RequestParam(required = false) UUID patientId,
             @RequestParam(required = false) UUID practitionerId,
-            @RequestParam(required = false) EncounterStatus status
-    ) {
+            @RequestParam(required = false) EncounterStatus status) {
         if (patientId != null) {
             return ResponseEntity.ok(getEncounterUseCase.getEncountersByPatient(patientId));
         }
@@ -88,8 +86,7 @@ public class EncounterController {
     @PutMapping("/{id}")
     public ResponseEntity<EncounterResponseDto> updateEncounter(
             @PathVariable UUID id,
-            @Valid @RequestBody UpdateEncounterRequest request
-    ) {
+            @Valid @RequestBody UpdateEncounterRequest request) {
         EncounterResponseDto updated = updateEncounterUseCase.updateEncounter(EncounterId.of(id), request.toCommand());
         return ResponseEntity.ok(updated);
     }
@@ -103,24 +100,22 @@ public class EncounterController {
     @PostMapping("/{id}/complete")
     public ResponseEntity<EncounterResponseDto> completeEncounter(
             @PathVariable UUID id,
-            @Valid @RequestBody CompleteEncounterRequest request
-    ) {
-        EncounterResponseDto completed = changeEncounterStatusUseCase.completeEncounter(EncounterId.of(id), request.toCommand());
+            @Valid @RequestBody CompleteEncounterRequest request) {
+        EncounterResponseDto completed = changeEncounterStatusUseCase.completeEncounter(EncounterId.of(id),
+                request.toCommand());
         return ResponseEntity.ok(completed);
     }
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<EncounterResponseDto> changeStatus(
             @PathVariable UUID id,
-            @Valid @RequestBody ChangeEncounterStatusRequest request
-    ) {
+            @Valid @RequestBody ChangeEncounterStatusRequest request) {
         EncounterId encounterId = EncounterId.of(id);
         EncounterResponseDto updated = switch (request.status()) {
             case IN_PROGRESS -> changeEncounterStatusUseCase.startEncounter(encounterId);
             case COMPLETED -> changeEncounterStatusUseCase.completeEncounter(
                     encounterId,
-                    new CompleteEncounterCommand(request.diagnosis(), request.notes())
-            );
+                    new CompleteEncounterCommand(request.diagnosis(), request.notes()));
             case CANCELLED -> changeEncounterStatusUseCase.cancelEncounter(encounterId, request.reason());
             case PLANNED -> encounterApplicationService.getEncounterById(encounterId);
         };
@@ -133,4 +128,3 @@ public class EncounterController {
         return ResponseEntity.noContent().build();
     }
 }
-

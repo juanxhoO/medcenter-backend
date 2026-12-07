@@ -3,10 +3,10 @@ package com.his.medcenter.clinical.infrastructure.rest;
 import com.his.medcenter.clinical.application.dto.CompleteEncounterCommand;
 import com.his.medcenter.clinical.application.dto.CreateEncounterCommand;
 import com.his.medcenter.clinical.application.dto.EncounterResponseDto;
-import com.his.medcenter.clinical.application.port.in.ChangeEncounterStatusUseCase;
-import com.his.medcenter.clinical.application.port.in.CreateEncounterUseCase;
-import com.his.medcenter.clinical.application.port.in.GetEncounterUseCase;
-import com.his.medcenter.clinical.application.port.in.UpdateEncounterUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.ChangeEncounterStatusUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.CreateEncounterUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.GetEncounterUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.UpdateEncounterUseCase;
 import com.his.medcenter.clinical.application.service.EncounterApplicationService;
 import com.his.medcenter.clinical.domain.model.EncounterId;
 import com.his.medcenter.clinical.domain.model.EncounterPriority;
@@ -34,133 +34,129 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class EncounterControllerTest {
 
-    @Mock
-    private CreateEncounterUseCase createEncounterUseCase;
+        @Mock
+        private CreateEncounterUseCase createEncounterUseCase;
 
-    @Mock
-    private GetEncounterUseCase getEncounterUseCase;
+        @Mock
+        private GetEncounterUseCase getEncounterUseCase;
 
-    @Mock
-    private UpdateEncounterUseCase updateEncounterUseCase;
+        @Mock
+        private UpdateEncounterUseCase updateEncounterUseCase;
 
-    @Mock
-    private ChangeEncounterStatusUseCase changeEncounterStatusUseCase;
+        @Mock
+        private ChangeEncounterStatusUseCase changeEncounterStatusUseCase;
 
-    @Mock
-    private EncounterApplicationService encounterApplicationService;
+        @Mock
+        private EncounterApplicationService encounterApplicationService;
 
-    private EncounterController encounterController;
+        private EncounterController encounterController;
 
-    @BeforeEach
-    void setUp() {
-        encounterController = new EncounterController(
-                createEncounterUseCase,
-                getEncounterUseCase,
-                updateEncounterUseCase,
-                changeEncounterStatusUseCase,
-                encounterApplicationService
-        );
-    }
+        @BeforeEach
+        void setUp() {
+                encounterController = new EncounterController(
+                                createEncounterUseCase,
+                                getEncounterUseCase,
+                                updateEncounterUseCase,
+                                changeEncounterStatusUseCase,
+                                encounterApplicationService);
+        }
 
-    @Test
-    @DisplayName("POST /api/v1/clinical/encounters - Should create encounter and return 201 Created")
-    void shouldCreateEncounter() {
-        UUID encounterId = UUID.randomUUID();
-        UUID patientId = UUID.randomUUID();
-        UUID practitionerId = UUID.randomUUID();
+        @Test
+        @DisplayName("POST /api/v1/clinical/encounters - Should create encounter and return 201 Created")
+        void shouldCreateEncounter() {
+                UUID encounterId = UUID.randomUUID();
+                UUID patientId = UUID.randomUUID();
+                UUID practitionerId = UUID.randomUUID();
 
-        CreateEncounterRequest request = new CreateEncounterRequest(
-                patientId,
-                practitionerId,
-                EncounterType.OUTPATIENT,
-                EncounterPriority.ROUTINE,
-                "Regular consultation",
-                null,
-                false
-        );
+                CreateEncounterRequest request = new CreateEncounterRequest(
+                                patientId,
+                                practitionerId,
+                                EncounterType.OUTPATIENT,
+                                EncounterPriority.ROUTINE,
+                                "Regular consultation",
+                                null,
+                                false);
 
-        EncounterResponseDto expected = new EncounterResponseDto(
-                encounterId,
-                patientId,
-                practitionerId,
-                EncounterType.OUTPATIENT,
-                EncounterStatus.PLANNED,
-                EncounterPriority.ROUTINE,
-                "Regular consultation",
-                null,
-                null,
-                null,
-                Instant.now(),
-                Instant.now()
-        );
+                EncounterResponseDto expected = new EncounterResponseDto(
+                                encounterId,
+                                patientId,
+                                practitionerId,
+                                EncounterType.OUTPATIENT,
+                                EncounterStatus.PLANNED,
+                                EncounterPriority.ROUTINE,
+                                "Regular consultation",
+                                null,
+                                null,
+                                null,
+                                Instant.now(),
+                                Instant.now());
 
-        when(createEncounterUseCase.createEncounter(any(CreateEncounterCommand.class))).thenReturn(expected);
+                when(createEncounterUseCase.createEncounter(any(CreateEncounterCommand.class))).thenReturn(expected);
 
-        ResponseEntity<EncounterResponseDto> response = encounterController.createEncounter(request);
+                ResponseEntity<EncounterResponseDto> response = encounterController.createEncounter(request);
 
-        assertNotNull(response);
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertEquals(expected, response.getBody());
-        assertEquals("/api/v1/clinical/encounters/" + encounterId, response.getHeaders().getLocation().getPath());
-    }
+                assertNotNull(response);
+                assertEquals(HttpStatus.CREATED, response.getStatusCode());
+                assertEquals(expected, response.getBody());
+                assertEquals("/api/v1/clinical/encounters/" + encounterId,
+                                response.getHeaders().getLocation().getPath());
+        }
 
-    @Test
-    @DisplayName("GET /api/v1/clinical/encounters/{id} - Should return encounter by ID")
-    void shouldGetEncounterById() {
-        UUID encounterId = UUID.randomUUID();
-        EncounterResponseDto expected = new EncounterResponseDto(
-                encounterId,
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                EncounterType.OUTPATIENT,
-                EncounterStatus.PLANNED,
-                EncounterPriority.ROUTINE,
-                "Annual review",
-                null,
-                null,
-                null,
-                Instant.now(),
-                Instant.now()
-        );
+        @Test
+        @DisplayName("GET /api/v1/clinical/encounters/{id} - Should return encounter by ID")
+        void shouldGetEncounterById() {
+                UUID encounterId = UUID.randomUUID();
+                EncounterResponseDto expected = new EncounterResponseDto(
+                                encounterId,
+                                UUID.randomUUID(),
+                                UUID.randomUUID(),
+                                EncounterType.OUTPATIENT,
+                                EncounterStatus.PLANNED,
+                                EncounterPriority.ROUTINE,
+                                "Annual review",
+                                null,
+                                null,
+                                null,
+                                Instant.now(),
+                                Instant.now());
 
-        when(getEncounterUseCase.getEncounterById(EncounterId.of(encounterId))).thenReturn(expected);
+                when(getEncounterUseCase.getEncounterById(EncounterId.of(encounterId))).thenReturn(expected);
 
-        ResponseEntity<EncounterResponseDto> response = encounterController.getEncounterById(encounterId);
+                ResponseEntity<EncounterResponseDto> response = encounterController.getEncounterById(encounterId);
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(expected, response.getBody());
-    }
+                assertEquals(HttpStatus.OK, response.getStatusCode());
+                assertEquals(expected, response.getBody());
+        }
 
-    @Test
-    @DisplayName("POST /api/v1/clinical/encounters/{id}/complete - Should complete encounter")
-    void shouldCompleteEncounter() {
-        UUID encounterId = UUID.randomUUID();
-CompleteEncounterRequest request = new CompleteEncounterRequest(
-        "Knee injury",
-        "Physical therapy prescribed"
-);
-        EncounterResponseDto expected = new EncounterResponseDto(
-                encounterId,
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                EncounterType.OUTPATIENT,
-                EncounterStatus.COMPLETED,
-                EncounterPriority.ROUTINE,
-                "Cough",
-                "Resolved with treatment",
-                Instant.now(),
-                Instant.now(),
-                Instant.now(),
-                Instant.now()
-        );
+        @Test
+        @DisplayName("POST /api/v1/clinical/encounters/{id}/complete - Should complete encounter")
+        void shouldCompleteEncounter() {
+                UUID encounterId = UUID.randomUUID();
+                CompleteEncounterRequest request = new CompleteEncounterRequest(
+                                "Knee injury",
+                                "Physical therapy prescribed");
+                EncounterResponseDto expected = new EncounterResponseDto(
+                                encounterId,
+                                UUID.randomUUID(),
+                                UUID.randomUUID(),
+                                EncounterType.OUTPATIENT,
+                                EncounterStatus.COMPLETED,
+                                EncounterPriority.ROUTINE,
+                                "Cough",
+                                "Resolved with treatment",
+                                Instant.now(),
+                                Instant.now(),
+                                Instant.now(),
+                                Instant.now());
 
-        when(changeEncounterStatusUseCase.completeEncounter(eq(EncounterId.of(encounterId)), any(CompleteEncounterCommand.class)))
-                .thenReturn(expected);
+                when(changeEncounterStatusUseCase.completeEncounter(eq(EncounterId.of(encounterId)),
+                                any(CompleteEncounterCommand.class)))
+                                .thenReturn(expected);
 
-        ResponseEntity<EncounterResponseDto> response = encounterController.completeEncounter(encounterId, request);
+                ResponseEntity<EncounterResponseDto> response = encounterController.completeEncounter(encounterId,
+                                request);
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(EncounterStatus.COMPLETED, response.getBody().status());
-    }
+                assertEquals(HttpStatus.OK, response.getStatusCode());
+                assertEquals(EncounterStatus.COMPLETED, response.getBody().status());
+        }
 }
-

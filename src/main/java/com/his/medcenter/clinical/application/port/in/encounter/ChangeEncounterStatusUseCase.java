@@ -1,4 +1,4 @@
-package com.his.medcenter.clinical.application.port.in;
+package com.his.medcenter.clinical.application.port.in.encounter;
 
 import com.his.medcenter.clinical.application.dto.CompleteEncounterCommand;
 import com.his.medcenter.clinical.application.dto.EncounterResponseDto;

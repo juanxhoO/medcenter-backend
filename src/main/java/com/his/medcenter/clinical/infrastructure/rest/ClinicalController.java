@@ -3,8 +3,8 @@ package com.his.medcenter.clinical.infrastructure.rest;
 import com.his.medcenter.clinical.application.dto.ClinicalSummaryDto;
 import com.his.medcenter.clinical.application.dto.EncounterResponseDto;
 import com.his.medcenter.clinical.application.dto.PrescriptionResponseDto;
-import com.his.medcenter.clinical.application.port.in.GetEncounterUseCase;
-import com.his.medcenter.clinical.application.port.in.GetPrescriptionUseCase;
+import com.his.medcenter.clinical.application.port.in.encounter.GetEncounterUseCase;
+import com.his.medcenter.clinical.application.port.in.prescription.GetPrescriptionUseCase;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,8 +26,7 @@ public class ClinicalController {
 
     public ClinicalController(
             GetEncounterUseCase getEncounterUseCase,
-            GetPrescriptionUseCase getPrescriptionUseCase
-    ) {
+            GetPrescriptionUseCase getPrescriptionUseCase) {
         this.getEncounterUseCase = getEncounterUseCase;
         this.getPrescriptionUseCase = getPrescriptionUseCase;
     }
@@ -41,4 +40,3 @@ public class ClinicalController {
         return ResponseEntity.ok(summary);
     }
 }
-
