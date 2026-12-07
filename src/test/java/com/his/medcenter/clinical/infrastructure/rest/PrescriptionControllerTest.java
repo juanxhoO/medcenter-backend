@@ -2,9 +2,9 @@ package com.his.medcenter.clinical.infrastructure.rest;
 
 import com.his.medcenter.clinical.application.dto.CreatePrescriptionCommand;
 import com.his.medcenter.clinical.application.dto.PrescriptionResponseDto;
-import com.his.medcenter.clinical.application.port.in.ChangePrescriptionStatusUseCase;
-import com.his.medcenter.clinical.application.port.in.CreatePrescriptionUseCase;
-import com.his.medcenter.clinical.application.port.in.GetPrescriptionUseCase;
+import com.his.medcenter.clinical.application.port.in.prescription.ChangePrescriptionStatusUseCase;
+import com.his.medcenter.clinical.application.port.in.prescription.CreatePrescriptionUseCase;
+import com.his.medcenter.clinical.application.port.in.prescription.GetPrescriptionUseCase;
 import com.his.medcenter.clinical.domain.model.PrescriptionId;
 import com.his.medcenter.clinical.domain.model.PrescriptionStatus;
 import com.his.medcenter.clinical.infrastructure.rest.dto.ChangePrescriptionStatusRequest;
@@ -30,142 +30,127 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class PrescriptionControllerTest {
 
-    @Mock
-    private CreatePrescriptionUseCase createPrescriptionUseCase;
+        @Mock
+        private CreatePrescriptionUseCase createPrescriptionUseCase;
 
-    @Mock
-    private GetPrescriptionUseCase getPrescriptionUseCase;
+        @Mock
+        private GetPrescriptionUseCase getPrescriptionUseCase;
 
-    @Mock
-    private ChangePrescriptionStatusUseCase changePrescriptionStatusUseCase;
+        @Mock
+        private ChangePrescriptionStatusUseCase changePrescriptionStatusUseCase;
 
+        private PrescriptionController prescriptionController;
 
-    private PrescriptionController prescriptionController;
+        @BeforeEach
+        void setUp() {
+                prescriptionController = new PrescriptionController(
+                                createPrescriptionUseCase,
+                                getPrescriptionUseCase,
+                                changePrescriptionStatusUseCase);
+        }
 
-    @BeforeEach
-    void setUp() {
-        prescriptionController = new PrescriptionController(
-                createPrescriptionUseCase,
-                getPrescriptionUseCase,
-                changePrescriptionStatusUseCase
-        );
-    }
+        @Test
+        @DisplayName("POST /api/v1/clinical/prescriptions - Should create prescription and return 201 Created")
+        void shouldCreatePrescription() {
+                UUID prescriptionId = UUID.randomUUID();
+                UUID diagnoseId = UUID.randomUUID();
+                UUID encounterId = UUID.randomUUID();
+                UUID patientId = UUID.randomUUID();
+                UUID practitionerId = UUID.randomUUID();
 
-    @Test
-    @DisplayName("POST /api/v1/clinical/prescriptions - Should create prescription and return 201 Created")
-    void shouldCreatePrescription() {
-        UUID prescriptionId = UUID.randomUUID();
-        UUID diagnoseId = UUID.randomUUID();
-        UUID encounterId = UUID.randomUUID();
-        UUID patientId = UUID.randomUUID();
-        UUID practitionerId = UUID.randomUUID();
+                CreatePrescriptionItemRequest itemRequest = new CreatePrescriptionItemRequest(
+                                null,
+                                "Amoxicillin 500mg",
+                                "500 mg",
+                                "Three times daily",
+                                "Oral",
+                                7,
+                                21,
+                                "Take with food");
 
-        CreatePrescriptionItemRequest itemRequest =
-                new CreatePrescriptionItemRequest(
-                        null,
-                        "Amoxicillin 500mg",
-                        "500 mg",
-                        "Three times daily",
-                        "Oral",
-                        7,
-                        21,
-                        "Take with food"
-                );
+                CreatePrescriptionRequest request = new CreatePrescriptionRequest(
+                                diagnoseId,
+                                encounterId,
+                                patientId,
+                                practitionerId,
+                                "Initial treatment",
+                                List.of(itemRequest));
 
-        CreatePrescriptionRequest request = new CreatePrescriptionRequest(
-                diagnoseId,
-                encounterId,
-                patientId,
-                practitionerId,
-                "Initial treatment",
-                List.of(itemRequest)
-        );
+                Instant now = Instant.now();
 
-        Instant now = Instant.now();
+                PrescriptionResponseDto expected = new PrescriptionResponseDto(
+                                prescriptionId,
+                                diagnoseId,
+                                encounterId,
+                                patientId,
+                                practitionerId,
+                                PrescriptionStatus.ACTIVE,
+                                now,
+                                now.plusSeconds(86400L * 37),
+                                now,
+                                now,
+                                List.of());
 
-     PrescriptionResponseDto expected = new PrescriptionResponseDto(
-        prescriptionId,
-        diagnoseId,
-        encounterId,
-        patientId,
-        practitionerId,
-        PrescriptionStatus.ACTIVE,
-        now,
-        now.plusSeconds(86400L * 37),
-        now,
-        now,
-        List.of()
-);
+                when(createPrescriptionUseCase.createPrescription(
+                                any(CreatePrescriptionCommand.class))).thenReturn(expected);
 
-        when(createPrescriptionUseCase.createPrescription(
-                any(CreatePrescriptionCommand.class)
-        )).thenReturn(expected);
+                ResponseEntity<PrescriptionResponseDto> response = prescriptionController.createPrescription(request);
 
-        ResponseEntity<PrescriptionResponseDto> response =
-                prescriptionController.createPrescription(request);
+                assertNotNull(response);
+                assertEquals(HttpStatus.CREATED, response.getStatusCode());
+                assertEquals(expected, response.getBody());
 
-        assertNotNull(response);
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertEquals(expected, response.getBody());
+                assertNotNull(response.getHeaders().getLocation());
+                assertEquals(
+                                "/api/v1/clinical/prescriptions/" + prescriptionId,
+                                response.getHeaders().getLocation().getPath());
 
-        assertNotNull(response.getHeaders().getLocation());
-        assertEquals(
-                "/api/v1/clinical/prescriptions/" + prescriptionId,
-                response.getHeaders().getLocation().getPath()
-        );
+                verify(createPrescriptionUseCase).createPrescription(
+                                any(CreatePrescriptionCommand.class));
+        }
 
-        verify(createPrescriptionUseCase).createPrescription(
-                any(CreatePrescriptionCommand.class)
-        );
-    }
+        @Test
+        @DisplayName("PATCH /api/v1/clinical/prescriptions/{id}/status - Should cancel prescription")
+        void shouldCancelPrescriptionViaPatch() {
+                UUID prescriptionId = UUID.randomUUID();
+                UUID patientId = UUID.randomUUID();
+                UUID practitionerId = UUID.randomUUID();
 
-    @Test
-    @DisplayName("PATCH /api/v1/clinical/prescriptions/{id}/status - Should cancel prescription")
-    void shouldCancelPrescriptionViaPatch() {
-        UUID prescriptionId = UUID.randomUUID();
-        UUID patientId = UUID.randomUUID();
-        UUID practitionerId = UUID.randomUUID();
+                String cancellationReason = "Ineffective";
 
-        String cancellationReason = "Ineffective";
+                ChangePrescriptionStatusRequest request = new ChangePrescriptionStatusRequest(
+                                PrescriptionStatus.CANCELLED,
+                                cancellationReason);
 
-        ChangePrescriptionStatusRequest request =
-                new ChangePrescriptionStatusRequest(
-                        PrescriptionStatus.CANCELLED,
-                        cancellationReason
-                );
+                Instant now = Instant.now();
 
-        Instant now = Instant.now();
+                PrescriptionResponseDto expected = new PrescriptionResponseDto(
+                                prescriptionId,
+                                null, // diagnoseId
+                                null, // encounterId
+                                patientId,
+                                practitionerId,
+                                PrescriptionStatus.CANCELLED,
+                                now,
+                                now.plusSeconds(86400L * 35),
+                                now,
+                                now,
+                                List.of());
 
-    PrescriptionResponseDto expected = new PrescriptionResponseDto(
-        prescriptionId,
-        null, // diagnoseId
-        null, // encounterId
-        patientId,
-        practitionerId,
-        PrescriptionStatus.CANCELLED,
-        now,
-        now.plusSeconds(86400L * 35),
-        now,
-        now,
-        List.of()
-);
+                when(changePrescriptionStatusUseCase.cancelPrescription(
+                                PrescriptionId.of(prescriptionId),
+                                cancellationReason)).thenReturn(expected);
 
-        when(changePrescriptionStatusUseCase.cancelPrescription(
-                PrescriptionId.of(prescriptionId),
-                cancellationReason
-        )).thenReturn(expected);
+                ResponseEntity<PrescriptionResponseDto> response = prescriptionController.changeStatus(prescriptionId,
+                                request);
 
-        ResponseEntity<PrescriptionResponseDto> response =
-                prescriptionController.changeStatus(prescriptionId, request);
+                assertNotNull(response);
+                assertEquals(HttpStatus.OK, response.getStatusCode());
+                assertNotNull(response.getBody());
+                assertEquals(PrescriptionStatus.CANCELLED, response.getBody().status());
 
-        assertNotNull(response);
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(PrescriptionStatus.CANCELLED, response.getBody().status());
-
-        verify(changePrescriptionStatusUseCase).cancelPrescription(
-                PrescriptionId.of(prescriptionId),
-                cancellationReason
-        );
-    }
+                verify(changePrescriptionStatusUseCase).cancelPrescription(
+                                PrescriptionId.of(prescriptionId),
+                                cancellationReason);
+        }
 }

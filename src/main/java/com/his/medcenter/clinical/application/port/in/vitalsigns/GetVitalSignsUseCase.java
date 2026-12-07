@@ -1,4 +1,4 @@
-package com.his.medcenter.clinical.application.port.in;
+package com.his.medcenter.clinical.application.port.in.vitalsigns;
 
 import com.his.medcenter.clinical.application.dto.VitalSignsResponseDto;
 import com.his.medcenter.clinical.domain.model.VitalSignsId;
