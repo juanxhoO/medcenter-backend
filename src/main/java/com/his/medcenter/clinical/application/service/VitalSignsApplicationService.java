@@ -3,9 +3,9 @@ package com.his.medcenter.clinical.application.service;
 import com.his.medcenter.clinical.application.dto.CreateVitalSignsCommand;
 import com.his.medcenter.clinical.application.dto.UpdateVitalSignsCommand;
 import com.his.medcenter.clinical.application.dto.VitalSignsResponseDto;
-import com.his.medcenter.clinical.application.port.in.CreateVitalSignsUseCase;
-import com.his.medcenter.clinical.application.port.in.GetVitalSignsUseCase;
-import com.his.medcenter.clinical.application.port.in.UpdateVitalSignsUseCase;
+import com.his.medcenter.clinical.application.port.in.vitalsigns.CreateVitalSignsUseCase;
+import com.his.medcenter.clinical.application.port.in.vitalsigns.GetVitalSignsUseCase;
+import com.his.medcenter.clinical.application.port.in.vitalsigns.UpdateVitalSignsUseCase;
 import com.his.medcenter.clinical.domain.exception.VitalSignsNotFoundException;
 import com.his.medcenter.clinical.domain.model.VitalSigns;
 import com.his.medcenter.clinical.domain.model.VitalSignsId;
@@ -25,15 +25,14 @@ import java.util.UUID;
 public class VitalSignsApplicationService implements
         CreateVitalSignsUseCase,
         GetVitalSignsUseCase,
-        UpdateVitalSignsUseCase{
+        UpdateVitalSignsUseCase {
 
     private final VitalSignsRepository vitalSignsRepository;
 
     public VitalSignsApplicationService(VitalSignsRepository vitalSignsRepository) {
         this.vitalSignsRepository = Objects.requireNonNull(
                 vitalSignsRepository,
-                "VitalSignsRepository cannot be null"
-        );
+                "VitalSignsRepository cannot be null");
     }
 
     @Override
@@ -49,11 +48,11 @@ public class VitalSignsApplicationService implements
                 command.systolicBloodPressure(),
                 command.diastolicBloodPressure(),
                 command.heartRate(),
+                command.glucose(),
                 command.respiratoryRate(),
                 command.oxygenSaturation(),
                 command.height(),
-                command.weight()
-        );
+                command.weight());
 
         VitalSigns saved = vitalSignsRepository.save(vitalSigns);
 
@@ -103,8 +102,7 @@ public class VitalSignsApplicationService implements
     @Override
     public VitalSignsResponseDto updateVitalSigns(
             VitalSignsId id,
-            UpdateVitalSignsCommand command
-    ) {
+            UpdateVitalSignsCommand command) {
         VitalSigns vitalSigns = vitalSignsRepository.findById(id)
                 .orElseThrow(() -> new VitalSignsNotFoundException(id));
 
@@ -113,11 +111,11 @@ public class VitalSignsApplicationService implements
                 command.systolicBloodPressure(),
                 command.diastolicBloodPressure(),
                 command.heartRate(),
+                command.glucose(),
                 command.respiratoryRate(),
                 command.oxygenSaturation(),
                 command.height(),
-                command.weight()
-        );
+                command.weight());
 
         VitalSigns updated = vitalSignsRepository.save(vitalSigns);
 

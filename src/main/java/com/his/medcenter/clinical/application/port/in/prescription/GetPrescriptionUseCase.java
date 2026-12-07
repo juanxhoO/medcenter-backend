@@ -1,4 +1,4 @@
-package com.his.medcenter.clinical.application.port.in;
+package com.his.medcenter.clinical.application.port.in.prescription;
 
 import com.his.medcenter.clinical.application.dto.PrescriptionResponseDto;
 import com.his.medcenter.clinical.domain.model.EncounterId;
@@ -22,4 +22,3 @@ public interface GetPrescriptionUseCase {
 
     List<PrescriptionResponseDto> getPrescriptionsByStatus(PrescriptionStatus status);
 }
-

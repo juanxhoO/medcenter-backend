@@ -1,4 +1,4 @@
-package com.his.medcenter.clinical.application.port.in;
+package com.his.medcenter.clinical.application.port.in.encounter;
 
 import com.his.medcenter.clinical.application.dto.EncounterResponseDto;
 import com.his.medcenter.clinical.domain.model.EncounterId;
@@ -19,4 +19,3 @@ public interface GetEncounterUseCase {
 
     List<EncounterResponseDto> getEncountersByStatus(EncounterStatus status);
 }
-
